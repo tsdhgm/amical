@@ -87,6 +87,7 @@ import { SettingsService } from "../../services/settings-service";
 import { SettingsSyncService } from "../../services/settings-sync-service";
 import { ActivityReportingService } from "../../services/activity-reporting-service";
 import { UsageService } from "../../services/usage-service";
+import { WidgetFeedService } from "../../services/widget-feed-service";
 import { AuthService } from "../../services/auth-service";
 import { PostHogClient } from "../../services/posthog-client";
 import { TelemetryService } from "../../services/telemetry-service";
@@ -112,6 +113,7 @@ import {
   SettingsSyncServiceTag,
   ActivityReportingServiceTag,
   UsageServiceTag,
+  WidgetFeedServiceTag,
   AuthServiceTag,
   PostHogClientTag,
   TelemetryServiceTag,
@@ -150,6 +152,12 @@ export const NativeBridgeLive: Layer.Layer<
     const appScope = yield* AppScopeTag;
     // The constructor spawns the native helper process — that IS the acquire.
     const nativeBridge = new NativeBridge(telemetryService);
+    // An "error" event with no listener throws. The bridge already reports
+    // these errors to telemetry, so this only logs. Added after construction
+    // on purpose: the constructor's missing-binary error stays fatal at boot.
+    nativeBridge.on("error", (error) => {
+      logger.main.error("Native helper error", { error });
+    });
     yield* addRelease(
       appScope,
       "Stopping native helper...",
@@ -175,6 +183,7 @@ export const ServicesBundleLive: Layer.Layer<
   | SettingsSyncServiceTag
   | ActivityReportingServiceTag
   | UsageServiceTag
+  | WidgetFeedServiceTag
   | PostHogClientTag
   | TelemetryServiceTag
   | FeatureFlagServiceTag
@@ -206,6 +215,7 @@ export const ServicesBundleLive: Layer.Layer<
       settingsSyncService: yield* SettingsSyncServiceTag,
       activityReportingService: yield* ActivityReportingServiceTag,
       usageService: yield* UsageServiceTag,
+      widgetFeedService: yield* WidgetFeedServiceTag,
       vadService: yield* VadServiceTag,
       nativeBridge: yield* NativeBridgeTag,
       autoUpdaterService: yield* AutoUpdaterServiceTag,
@@ -285,6 +295,7 @@ export const AppLive: Layer.Layer<
       SettingsSyncService.Live,
       ActivityReportingService.Live,
       UsageService.Live,
+      WidgetFeedService.Live,
     ),
   ),
   Layer.provideMerge(RecordingLifecycleLive),
