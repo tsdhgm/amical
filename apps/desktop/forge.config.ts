@@ -431,6 +431,15 @@ const config: ForgeConfig = {
       // The AppImage also gets --no-sandbox: it has no usable sandbox (no
       // setuid helper, and Ubuntu restricts unprivileged user namespaces), so
       // without it the app aborts at startup.
+      //
+      // The wrapper also raises the soft limit on open files to the hard
+      // limit. GNOME Shell starts apps with a soft limit of 1024, and the
+      // renderers keep it: the zygote that forks them starts before Electron
+      // raises the limit for the main process. The main window loads about
+      // 1,750 script chunks at startup, each of which costs the renderer a
+      // file descriptor, so it runs out near 1,000. From then on it receives
+      // nothing from the main process and the window stays blank. A terminal
+      // usually hands down a higher soft limit, which hides the problem there.
       // =====================================================================
       if (platform === "linux") {
         for (const outputPath of outputPaths) {
@@ -444,6 +453,7 @@ const config: ForgeConfig = {
               "#!/bin/sh",
               "# Starts Amical through XWayland; see postPackage in forge.config.ts.",
               'HERE="$(dirname "$(readlink -f "$0")")"',
+              'ulimit -Sn "$(ulimit -Hn)" 2>/dev/null || true',
               'if [ -n "$APPIMAGE" ]; then',
               '  set -- --no-sandbox "$@"',
               "fi",

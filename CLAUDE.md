@@ -17,7 +17,7 @@ Porting Amical Desktop to Linux. This fork (`tsdhgm/amical`) tracks the
 upstream `amicalhq/amical` and adds Linux-specific support.
 
 - `main` is kept identical to upstream; merge it into `develop_ubuntu` often
-- Active branch: `develop_ubuntu` — the Linux port on upstream v1.13.2
+- Active branch: `develop_ubuntu` — the Linux port on upstream v1.13.4
   (Ubuntu 26.04 LTS, Wayland session, app runs through XWayland)
 - History: the port was first developed in `tosihide/amical`
   (`develop_ubuntu`, then `ubuntu-26.04-lts`, released up to
@@ -36,6 +36,17 @@ upstream `amicalhq/amical` and adds Linux-specific support.
 - **GNOME Dock icon**: Wayland matches `app_id` against `.desktop` filenames.
   Set Electron WM class to `amical` (`main.ts`) and ship a custom
   `desktop.ejs` with `StartupWMClass=amical` (commits `f025ac1`, `8f89dbf`).
+- **Blank main window from the Dock (open-file limit)**: GNOME Shell starts
+  apps with a soft `RLIMIT_NOFILE` of 1024. Electron raises it for the main
+  process, but the zygote forks earlier, so renderers keep 1024. The main
+  window loads about 1,750 script chunks and runs out of file descriptors
+  near 1,000; the renderer then receives nothing from the main process and
+  the window stays white. Terminals hand down a higher soft limit, so it only
+  shows from the desktop shell. Fixed in the launch wrapper
+  (`postPackage` in `apps/desktop/forge.config.ts`) with
+  `ulimit -Sn "$(ulimit -Hn)"`. To reproduce: `ulimit -Sn 1024` before
+  starting `Amical.bin` directly. Check with
+  `grep 'open files' /proc/<renderer pid>/limits`.
 - **ydotool 1.x** (Ubuntu 26.04 default, package version 1.0.4):
   - Run as a **user-level** systemd service: `systemctl --user enable --now ydotool`
   - Socket: `/run/user/$UID/.ydotool_socket`
@@ -68,6 +79,10 @@ share `~/.config/Amical`.)
 ```bash
 cd apps/desktop && pnpm make:linux
 ```
+Build with Node 24. Under Node 26 electron-packager exits without an error
+and leaves no `out/` directory, and the `star-nudge` test fails because
+`window.localStorage` is undefined.
+
 Outputs:
 - `apps/desktop/out/make/AppImage/x64/Amical-<version>-x64.AppImage`
 - `apps/desktop/out/make/deb/x64/amical_<version>_amd64.deb`
@@ -75,8 +90,9 @@ Outputs:
 ### Pre-release on GitHub
 - Releases currently come from `develop_ubuntu_electron38` (Amical 1.1.0 on
   Electron 38), a stopgap branch kept until the Electron 44 build on
-  `develop_ubuntu` is stable: its main window stays blank when started from
-  the desktop shell. Latest: `v1.1.0-linux.9`.
+  `develop_ubuntu` is stable. Its blank main window was fixed in December
+  2026 (see "Blank main window from the Dock" above); no release has been
+  cut from it yet. Latest: `v1.1.0-linux.9`.
 - Tag: `v1.1.0-linux.N` (incremental on the same `1.1.0` base)
 - Repo: `tsdhgm/amical`, marked `--prerelease`
 - Notes: **English required**; Japanese optional. When adding Japanese,
