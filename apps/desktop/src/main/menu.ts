@@ -1,4 +1,5 @@
 import { app, Menu, MenuItemConstructorOptions, BrowserWindow } from "electron";
+import { join } from "node:path";
 import { initMainI18n } from "../i18n/main";
 
 // Forward declaration or import of the function type if it's complex
@@ -168,6 +169,22 @@ export const setupApplicationMenu = async (
   if (process.platform === "darwin") {
     app.setAboutPanelOptions({
       applicationVersion: t("menu.version", { version: app.getVersion() }),
+    });
+  }
+
+  // The Linux About dialog takes nothing from the app by itself: it shows the
+  // executable's file name ("Amical.bin", see the launch wrapper in
+  // forge.config.ts), a tiny icon and no version. Fill in what the macOS
+  // panel shows: the app icon, its name and the version.
+  if (process.platform === "linux") {
+    app.setAboutPanelOptions({
+      applicationName: app.name,
+      applicationVersion: t("menu.version", { version: app.getVersion() }),
+      iconPath: join(
+        app.isPackaged ? process.resourcesPath : app.getAppPath(),
+        "assets",
+        "icon-128x128.png",
+      ),
     });
   }
 };
