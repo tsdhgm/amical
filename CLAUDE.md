@@ -88,20 +88,22 @@ Outputs:
 - `apps/desktop/out/make/deb/x64/amical_<version>_amd64.deb`
 
 ### Pre-release on GitHub
-- Releases currently come from `develop_ubuntu_electron38` (Amical 1.1.0 on
-  Electron 38), a stopgap branch kept until the Electron 44 build on
-  `develop_ubuntu` is stable. Its blank main window was fixed in December
-  2026 (see "Blank main window from the Dock" above); no release has been
-  cut from it yet. Latest: `v1.1.0-linux.9`.
-- Tag: `v1.1.0-linux.N` (incremental on the same `1.1.0` base)
+- Releases come from `develop_ubuntu` (the repository's default branch)
+  since December 2026, when its blank main window was fixed (see "Blank
+  main window from the Dock" above). First one: `v1.13.4-linux.1`.
+- Tag: `v<upstream version>-linux.N`, with N restarting at 1 for each
+  upstream version
+- `develop_ubuntu_electron38` (Amical 1.1.0 on Electron 38) was the stopgap
+  release branch before that; its last release is `v1.1.0-linux.9`. The two
+  lines cannot share a profile (see "Local dev").
 - Repo: `tsdhgm/amical`, marked `--prerelease`
 - Notes: **English required**; Japanese optional. When adding Japanese,
   put it after the English section under a `## Japanese` heading.
 
 ```bash
-gh release create v1.1.0-linux.N \
-  --repo tsdhgm/amical --target <branch> --prerelease \
-  --title "v1.1.0-linux.N (<distro/context>)" \
+gh release create v1.13.4-linux.N \
+  --repo tsdhgm/amical --target develop_ubuntu --prerelease \
+  --title "v1.13.4-linux.N (<distro/context>)" \
   --notes "$(cat <<'EOF'
 ...English notes...
 EOF
