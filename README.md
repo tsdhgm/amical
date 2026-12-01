@@ -218,6 +218,8 @@ pnpm test
 
 ## Linux Setup
 
+> 日本語の説明は [README_ja.md](README_ja.md) にあります。
+
 > **Note:** Linux support requires a **Wayland** session. X11 is not supported (clipboard and paste features depend on Wayland protocols).
 
 Install dependencies:
