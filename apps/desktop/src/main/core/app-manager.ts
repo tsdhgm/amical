@@ -20,7 +20,7 @@ import { getMainFeatureFlagState } from "@/main/utils/feature-flags";
 import { NOTE_WINDOW_FEATURE_FLAG } from "@/utils/feature-flags";
 import { getApplicationLocale } from "@/i18n/application-locale";
 import { installRendererFailureTelemetry } from "../telemetry/renderer-failure-telemetry";
-import { getRelaunchArgs } from "../launch-options";
+import { relaunchApp } from "../relaunch";
 
 export class AppManager {
   // Resolved ONCE in initialize() after the graph builds — AppManager's only
@@ -200,7 +200,7 @@ export class AppManager {
       if (shouldRelaunch) {
         // Production: relaunch app to reinitialize with new settings
         logger.main.info("Relaunching app after onboarding completion");
-        app.relaunch({ args: getRelaunchArgs() });
+        relaunchApp();
         app.quit();
       } else {
         // Development: just show the main app windows

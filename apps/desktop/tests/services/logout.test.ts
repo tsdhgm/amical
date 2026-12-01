@@ -29,6 +29,9 @@ const { deleteAudio } = vi.hoisted(() => ({
 vi.mock("../../src/utils/audio-file-cleanup", () => ({
   deleteAudioFilesForTranscriptions: deleteAudio,
 }));
+// The real helper starts a shell on Linux; see tests/main/relaunch.test.ts.
+const { relaunchApp } = vi.hoisted(() => ({ relaunchApp: vi.fn() }));
+vi.mock("../../src/main/relaunch", () => ({ relaunchApp }));
 
 describe("logout sync and restart", () => {
   let testDb: TestDatabase;
@@ -180,7 +183,7 @@ describe("logout sync and restart", () => {
       vi.stubEnv("NODE_ENV", "production");
       expect(await logoutAndClearUserData(services)).toEqual({ success: true });
       expect(await getSettingsSection("auth")).toBeUndefined();
-      expect(app.relaunch).toHaveBeenCalledTimes(isPackaged ? 1 : 0);
+      expect(relaunchApp).toHaveBeenCalledTimes(isPackaged ? 1 : 0);
       expect(app.quit).toHaveBeenCalledOnce();
       expect(sync).not.toHaveBeenCalled();
       expect(activity).not.toHaveBeenCalled();
@@ -336,7 +339,7 @@ describe("logout sync and restart", () => {
       );
       expect((await getSettingsSection("auth"))?.userInfo?.sub).toBe("alice");
       expect(app.quit).not.toHaveBeenCalled();
-      expect(app.relaunch).not.toHaveBeenCalled();
+      expect(relaunchApp).not.toHaveBeenCalled();
       expect(BrowserWindow.getAllWindows).not.toHaveBeenCalled();
     },
   );

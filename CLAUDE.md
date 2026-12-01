@@ -47,6 +47,15 @@ upstream `amicalhq/amical` and adds Linux-specific support.
   `ulimit -Sn "$(ulimit -Hn)"`. To reproduce: `ulimit -Sn 1024` before
   starting `Amical.bin` directly. Check with
   `grep 'open files' /proc/<renderer pid>/limits`.
+- **Restart from inside the app (`app.relaunch()`)**: on Linux Electron
+  starts the new instance with `no_new_privs` set, so the setuid sandbox
+  helper cannot become root and the instance aborts at startup (SIGTRAP,
+  "Zygote process exited prematurely"). It hit the restart after onboarding,
+  the restart button in settings, and logout. Packaged Linux builds now use
+  `relaunchApp()` in `apps/desktop/src/main/relaunch.ts`: a detached shell
+  waits for the old process to exit, then runs the launch wrapper. Call
+  `relaunchApp()` instead of `app.relaunch()` in new code, and check upstream
+  merges for new `app.relaunch()` calls.
 - **ydotool 1.x** (Ubuntu 26.04 default, package version 1.0.4):
   - Run as a **user-level** systemd service: `systemctl --user enable --now ydotool`
   - Socket: `/run/user/$UID/.ydotool_socket`

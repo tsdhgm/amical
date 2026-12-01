@@ -13,7 +13,7 @@ import {
   DEFAULT_HISTORY_RETENTION_PERIOD,
 } from "../../constants/history-retention";
 import { supportedLocales } from "../../i18n/shared";
-import { getRelaunchArgs } from "../../main/launch-options";
+import { relaunchApp } from "../../main/relaunch";
 
 // FormatterConfig schema
 const FormatterConfigSchema = z.object({
@@ -934,7 +934,7 @@ export const settingsRouter = createRouter({
       return true;
     }
 
-    app.relaunch({ args: getRelaunchArgs() });
+    relaunchApp();
     app.quit();
     return true;
   }),
@@ -1050,7 +1050,7 @@ export const settingsRouter = createRouter({
         app.quit();
       } else {
         // Production mode: relaunch the app
-        app.relaunch({ args: getRelaunchArgs() });
+        relaunchApp();
         app.quit();
       }
 
